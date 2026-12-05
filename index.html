@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>生命密码 · 在线排盘</title>
+<style>
+  :root{
+    --bg:#0b0b0d; --card:#151519; --line:#26262c; --text:#f2f2f4;
+    --muted:#8b8b96; --gold:#ffd21c; --gold-dim:#b89000;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #1a1a20 0%, var(--bg) 60%);
+    color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    line-height:1.55; padding:28px 16px 60px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  header{text-align:center;margin-bottom:26px}
+  h1{font-size:26px;margin:0 0 6px;letter-spacing:.06em}
+  h1 span{color:var(--gold)}
+  header p{margin:0;color:var(--muted);font-size:13px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  input[type=date]{
+    flex:1;min-width:180px;background:#0f0f13;border:1px solid var(--line);border-radius:10px;
+    color:var(--text);padding:12px 14px;font-size:16px;outline:none;
+  }
+  input[type=date]:focus{border-color:var(--gold-dim)}
+  button{
+    background:var(--gold);color:#111;border:0;border-radius:10px;padding:12px 22px;
+    font-size:16px;font-weight:700;cursor:pointer;letter-spacing:.04em;
+  }
+  button:active{transform:translateY(1px)}
+  .opt{display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--muted);font-size:13px}
+  .opt input{width:16px;height:16px;accent-color:var(--gold)}
+  .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
+  .num{background:#0f0f13;border:1px solid var(--line);border-radius:12px;padding:14px 10px;text-align:center}
+  .num .k{font-size:12px;color:var(--muted);letter-spacing:.08em}
+  .num .v{font-size:30px;color:var(--gold);font-weight:800;margin-top:2px;line-height:1.1}
+  .trait{color:var(--text);font-size:13px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:320px;margin:6px auto 0}
+  .cell{aspect-ratio:1/1;background:#0f0f13;border:1px solid var(--line);border-radius:10px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative}
+  .cell .n{font-size:20px;font-weight:700;color:var(--muted)}
+  .cell .dots{font-size:13px;letter-spacing:2px;color:var(--gold)}
+  .cell.hot{border-color:var(--gold-dim);background:#16150f}
+  .cell.hot .n{color:var(--gold)}
+  .cell.empty{opacity:.45}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .tag{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .tag.miss{border-color:#5a3a3a;color:#d98b8b}
+  .tag.strong{border-color:#3a5a3a;color:#8bd98b}
+  .lbl{font-size:12px;color:var(--muted);letter-spacing:.1em;margin:18px 0 4px}
+  .hidden{display:none}
+  footer{text-align:center;color:#5a5a64;font-size:11px;margin-top:26px}
+  .err{color:#ff8b8b;font-size:13px;min-height:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>生命<span>密码</span></h1>
+    <p>输入公历生日，自动排盘 · 数字命理娱乐</p>
+  </header>
+
+  <div class="card">
+    <div class="row">
+      <input id="birth" type="date" />
+      <button id="go">排盘</button>
+    </div>
+    <label class="opt"><input id="master" type="checkbox"> 保留 11 / 22 / 33 主数</label>
+    <div id="err" class="err"></div>
+  </div>
+
+  <div id="result" class="hidden">
+    <div class="card">
+      <div class="nums">
+        <div class="num"><div class="k">天赋数</div><div class="v" id="v-talent">-</div></div>
+        <div class="num"><div class="k">生命数</div><div class="v" id="v-life">-</div></div>
+        <div class="num"><div class="k">生日数</div><div class="v" id="v-birthday">-</div></div>
+      </div>
+      <div class="trait" id="trait"></div>
+    </div>
+
+    <div class="card">
+      <div class="lbl">九宫格 · 数字出现次数</div>
+      <div class="grid" id="grid"></div>
+      <div class="lbl">缺口 / 强化</div>
+      <div class="tags" id="tags"></div>
+    </div>
+  </div>
+
+  <footer>仅供娱乐 · 巴纳姆效应 · 数字是镜子不是预言</footer>
+</div>
+
+<script>
+const TRAITS = {
+  1:"独立 / 领导 / 开创 —— 有主见，爱当第一，怕被支配",
+  2:"合作 / 沟通 / 平衡 —— 敏感体贴，善协调，易犹豫",
+  3:"表达 / 创意 / 社交 —— 乐观外放，点子多，易散漫",
+  4:"稳定 / 秩序 / 务实 —— 可靠守规，重安全，偏固执",
+  5:"自由 / 冒险 / 变化 —— 爱新鲜怕束缚，善应变，难坚持",
+  6:"责任 / 关爱 / 家庭 —— 付出型，重关系，易过度承担",
+  7:"探究 / 分析 / 内省 —— 好奇深思，重逻辑，偏疏离",
+  8:"权力 / 目标 / 资源 —— 有野心善经营，重结果，易功利",
+  9:"博爱 / 理想 / 完成 —— 有大爱善付出，理想化，易牺牲"
+};
+const MASTER = {
+  11:"11 主数 · 直觉灵感型 —— 高敏感，精神性强，需落地",
+  22:"22 主数 · 实干建造型 —— 大愿景能落地，压力重",
+  33:"33 主数 · 奉献疗愈型 —— 大爱，易背负他人"
+};
+
+function reduce(n, keepMaster){
+  while(n > 9){
+    if(keepMaster && (n===11||n===22||n===33)) return n;
+    n = String(n).split("").reduce((a,c)=>a + (+c), 0);
+  }
+  return n;
+}
+function traitOf(n){ return MASTER[n] || TRAITS[n] || "—"; }
+
+function compute(raw, keepMaster){
+  const m = String(raw).trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if(!m) throw new Error("请选择生日");
+  const y=+m[1], mo=+m[2], d=+m[3];
+  if(mo<1||mo>12) throw new Error("月份异常");
+  if(d<1||d>31) throw new Error("日期异常");
+  if(y<1900||y>2100) throw new Error("年份需在 1900-2100");
+
+  const s = String(y).padStart(4,"0") + String(mo).padStart(2,"0") + String(d).padStart(2,"0");
+  const digits = s.split("").map(Number);
+  const total = digits.reduce((a,b)=>a+b,0);
+  const life = reduce(total, keepMaster);
+  const birthday = reduce(d, keepMaster);
+
+  const grid = {}; for(let i=1;i<=9;i++) grid[i]=0;
+  for(const x of digits) if(x>=1 && x<=9) grid[x]++;
+
+  const missing=[]; const strong=[];
+  for(let i=1;i<=9;i++){ if(grid[i]===0) missing.push(i); else if(grid[i]>=2) strong.push(i); }
+  return {y,mo,d,digits,total,life,birthday,grid,missing,strong};
+}
+
+const $ = id => document.getElementById(id);
+
+function render(r){
+  $("v-talent").textContent = r.total;
+  $("v-life").textContent = r.life;
+  $("v-birthday").textContent = r.birthday;
+  $("trait").textContent = r.life + " · " + traitOf(r.life);
+
+  const g = $("grid"); g.innerHTML = "";
+  for(let n=1;n<=9;n++){
+    const cell = document.createElement("div");
+    cell.className = "cell" + (r.grid[n]===0 ? " empty" : "") + (r.grid[n]>=2 ? " hot" : "");
+    cell.innerHTML = `<div class="n">${n}</div><div class="dots">${"●".repeat(r.grid[n])}</div>`;
+    g.appendChild(cell);
+  }
+
+  const tags = $("tags"); tags.innerHTML = "";
+  const miss = r.missing.length ? r.missing : null;
+  const strg = r.strong.length ? r.strong : null;
+  (miss||[]).forEach(n=>{ const t=document.createElement("span"); t.className="tag miss"; t.textContent="缺 "+n; tags.appendChild(t); });
+  (strg||[]).forEach(n=>{ const t=document.createElement("span"); t.className="tag strong"; t.textContent="强 "+n; tags.appendChild(t); });
+  if(!miss) tags.insertAdjacentHTML("beforeend",'<span class="tag strong">九数齐全</span>');
+
+  $("result").classList.remove("hidden");
+}
+
+function run(){
+  $("err").textContent = "";
+  try{
+    const r = compute($("birth").value, $("master").checked);
+    render(r);
+  }catch(e){
+    $("err").textContent = e.message;
+    $("result").classList.add("hidden");
+  }
+}
+
+$("go").addEventListener("click", run);
+$("birth").addEventListener("change", run);
+</script>
+</body>
+</html>
