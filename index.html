@@ -5,64 +5,71 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>生命密码 · 在线排盘</title>
 <style>
-  :root{
-    --bg:#0b0b0d; --card:#151519; --line:#26262c; --text:#f2f2f4;
-    --muted:#8b8b96; --gold:#ffd21c; --gold-dim:#b89000;
-  }
+  :root{--bg:#0b0b0d;--card:#151519;--line:#26262c;--text:#f2f2f4;--muted:#8b8b96;--gold:#ffd21c;--gold-dim:#b89000;}
   *{box-sizing:border-box}
   html,body{margin:0;min-height:100%}
-  body{
-    background:radial-gradient(1200px 600px at 50% -10%, #1a1a20 0%, var(--bg) 60%);
-    color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
-    line-height:1.55; padding:28px 16px 60px;
-  }
-  .wrap{max-width:560px;margin:0 auto}
-  header{text-align:center;margin-bottom:26px}
+  body{background:radial-gradient(1200px 600px at 50% -10%,#1a1a20 0%,var(--bg) 60%);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    line-height:1.75;padding:26px 16px 70px;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:600px;margin:0 auto}
+  header{text-align:center;margin-bottom:24px}
   h1{font-size:26px;margin:0 0 6px;letter-spacing:.06em}
   h1 span{color:var(--gold)}
   header p{margin:0;color:var(--muted);font-size:13px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:14px}
   .row{display:flex;gap:10px;flex-wrap:wrap}
-  input[type=date]{
-    flex:1;min-width:180px;background:#0f0f13;border:1px solid var(--line);border-radius:10px;
-    color:var(--text);padding:12px 14px;font-size:16px;outline:none;
-  }
+  input[type=date]{flex:1;min-width:180px;background:#0f0f13;border:1px solid var(--line);border-radius:10px;
+    color:var(--text);padding:12px 14px;font-size:16px;outline:none}
   input[type=date]:focus{border-color:var(--gold-dim)}
-  button{
-    background:var(--gold);color:#111;border:0;border-radius:10px;padding:12px 22px;
-    font-size:16px;font-weight:700;cursor:pointer;letter-spacing:.04em;
-  }
+  button{background:var(--gold);color:#111;border:0;border-radius:10px;padding:12px 22px;font-size:16px;
+    font-weight:700;cursor:pointer;letter-spacing:.04em}
   button:active{transform:translateY(1px)}
   .opt{display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--muted);font-size:13px}
   .opt input{width:16px;height:16px;accent-color:var(--gold)}
-  .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
-  .num{background:#0f0f13;border:1px solid var(--line);border-radius:12px;padding:14px 10px;text-align:center}
+  .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .num{background:#0f0f13;border:1px solid var(--line);border-radius:12px;padding:12px 8px;text-align:center}
   .num .k{font-size:12px;color:var(--muted);letter-spacing:.08em}
-  .num .v{font-size:30px;color:var(--gold);font-weight:800;margin-top:2px;line-height:1.1}
-  .trait{color:var(--text);font-size:13px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+  .num .v{font-size:28px;color:var(--gold);font-weight:800;margin-top:2px;line-height:1.1}
+  h2{font-size:17px;margin:0 0 8px;color:var(--gold)}
+  h3{font-size:13px;margin:16px 0 2px;color:var(--muted);letter-spacing:.06em;font-weight:600}
+  p{margin:2px 0}
+  .big{font-size:15px;color:#e9e9ee}
+  .lead{color:#dfe0e6;font-size:15px}
+  .muted{color:var(--muted);font-size:13px}
+  section+section{margin-top:2px}
   .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:320px;margin:6px auto 0}
-  .cell{aspect-ratio:1/1;background:#0f0f13;border:1px solid var(--line);border-radius:10px;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative}
+  .cell{aspect-ratio:1/1;background:#0f0f13;border:1px solid var(--line);border-radius:10px;display:flex;
+    flex-direction:column;align-items:center;justify-content:center;gap:3px}
   .cell .n{font-size:20px;font-weight:700;color:var(--muted)}
   .cell .dots{font-size:13px;letter-spacing:2px;color:var(--gold)}
   .cell.hot{border-color:var(--gold-dim);background:#16150f}
   .cell.hot .n{color:var(--gold)}
-  .cell.empty{opacity:.45}
-  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-  .tag{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
-  .tag.miss{border-color:#5a3a3a;color:#d98b8b}
-  .tag.strong{border-color:#3a5a3a;color:#8bd98b}
+  .cell.empty{opacity:.4}
   .lbl{font-size:12px;color:var(--muted);letter-spacing:.1em;margin:18px 0 4px}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .tag{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .tag.miss{border-color:#5a3a3a;color:#e09a9a}
+  .tag.strong{border-color:#3a5a3a;color:#93df93}
+  .line-item{padding:10px 0;border-bottom:1px solid var(--line);display:flex;gap:10px}
+  .line-item:last-child{border-bottom:0}
+  .line-item .st{flex:0 0 auto;font-size:12px;padding:2px 8px;border-radius:6px;height:fit-content;margin-top:2px}
+  .line-item .st.on{background:#16200f;color:#93df93;border:1px solid #3a5a3a}
+  .line-item .st.off{background:#200f16;color:#e09a9a;border:1px solid #5a3a3a}
+  .line-item .tx{font-size:14px}
+  .line-item .tx b{color:#e9e9ee}
+  .miss-item{font-size:14px;padding:6px 0;border-bottom:1px dashed var(--line)}
+  .miss-item:last-child{border-bottom:0}
   .hidden{display:none}
   footer{text-align:center;color:#5a5a64;font-size:11px;margin-top:26px}
   .err{color:#ff8b8b;font-size:13px;min-height:18px}
+  .divider{height:1px;background:var(--line);margin:16px 0}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <h1>生命<span>密码</span></h1>
-    <p>输入公历生日，自动排盘 · 数字命理娱乐</p>
+    <p>输入公历生日，出一份完整解读 · 数字命理娱乐</p>
   </header>
 
   <div class="card">
@@ -81,14 +88,47 @@
         <div class="num"><div class="k">生命数</div><div class="v" id="v-life">-</div></div>
         <div class="num"><div class="k">生日数</div><div class="v" id="v-birthday">-</div></div>
       </div>
-      <div class="trait" id="trait"></div>
+      <div class="divider"></div>
+      <p class="lead" id="oneline"></p>
     </div>
 
     <div class="card">
-      <div class="lbl">九宫格 · 数字出现次数</div>
+      <h2 id="core-h">你的核心性格</h2>
+      <p class="big" id="core-one"></p>
+      <h3>你的优点</h3><p id="core-good"></p>
+      <h3>你的坑</h3><p id="core-bad"></p>
+      <h3>适合的工作</h3><p id="core-work"></p>
+      <h3>感情里</h3><p id="core-love"></p>
+      <h3>最该提醒你的一句</h3><p id="core-tip"></p>
+    </div>
+
+    <div class="card">
+      <h2>你的天赋</h2>
+      <p class="big" id="gift-text"></p>
+    </div>
+
+    <div class="card">
+      <h2>别人眼中的你</h2>
+      <p class="big" id="out-text"></p>
+    </div>
+
+    <div class="card">
+      <div class="lbl">九宫格 · 每个数字出现几次</div>
       <div class="grid" id="grid"></div>
-      <div class="lbl">缺口 / 强化</div>
+      <div class="lbl">三宫连线 · 你的能力结构</div>
+      <div id="lines"></div>
+    </div>
+
+    <div class="card">
+      <h2>你缺什么、强什么</h2>
       <div class="tags" id="tags"></div>
+      <div class="divider"></div>
+      <div id="missing-text"></div>
+    </div>
+
+    <div class="card">
+      <h2>一句话总结</h2>
+      <p class="lead" id="summary-text"></p>
     </div>
   </div>
 
@@ -96,22 +136,101 @@
 </div>
 
 <script>
-const TRAITS = {
-  1:"独立 / 领导 / 开创 —— 有主见，爱当第一，怕被支配",
-  2:"合作 / 沟通 / 平衡 —— 敏感体贴，善协调，易犹豫",
-  3:"表达 / 创意 / 社交 —— 乐观外放，点子多，易散漫",
-  4:"稳定 / 秩序 / 务实 —— 可靠守规，重安全，偏固执",
-  5:"自由 / 冒险 / 变化 —— 爱新鲜怕束缚，善应变，难坚持",
-  6:"责任 / 关爱 / 家庭 —— 付出型，重关系，易过度承担",
-  7:"探究 / 分析 / 内省 —— 好奇深思，重逻辑，偏疏离",
-  8:"权力 / 目标 / 资源 —— 有野心善经营，重结果，易功利",
-  9:"博爱 / 理想 / 完成 —— 有大爱善付出，理想化，易牺牲"
+const NUM = {
+  1:{label:"首领型",one:"你天生想当第一，喜欢自己说了算，不爱被人牵着走。",
+     good:"有主见、敢拍板、扛得住事，越难越来劲，别人犹豫时你能站出来。",
+     bad:"太自我、听不进劝，容易跟人硬碰硬，输了也放不下面子。",
+     work:"适合带头干、创业、销售、需要决策的岗位，不适合被死死管着。",
+     love:"感情里喜欢主导，有时太强势会让对方憋屈，得学会偶尔服软。",
+     tip:"把功劳分出去，别什么都自己扛，多听别人一句。"},
+  2:{label:"配合型",one:"你敏感、会看人脸色，天生懂得成全别人、把关系处顺。",
+     good:"体贴、细心、会协调、人缘好，是那种谁都愿意靠近的人。",
+     bad:"太在意别人的看法，犹豫不决，容易委屈自己、不敢拒绝。",
+     work:"适合合作型、服务型、人事、咨询、任何要沟通和情商的工作。",
+     love:"投入、会照顾人，但容易忍让过头，憋到最后突然爆发。",
+     tip:"学会说‘不’，别把别人的情绪都背到自己身上。"},
+  3:{label:"表达型",one:"你点子多、爱表达、人来疯，走到哪都是气氛担当。",
+     good:"乐观、有创意、会说话、感染力强，什么场面都能被你热起来。",
+     bad:"容易三分钟热度、有点散，话说太满，不太能坚持到底。",
+     work:"适合创意、销售、主播、市场、任何要露脸和表达的活。",
+     love:"热情主动，爱得直接，但容易腻，需要新鲜感。",
+     tip:"挑一件事死磕到底，别遍地开花最后一样都没成。"},
+  4:{label:"务实型",one:"你靠谱、守规矩，喜欢把事做扎实，图个安稳踏实。",
+     good:"认真、有秩序、值得托付、说到做到，是团队里的定海神针。",
+     bad:"固执、死板、怕变化，认死理，遇到新情况转不过弯。",
+     work:"适合技术、财务、工程、行政、任何要稳定和抠细节的岗位。",
+     love:"专一、实在、顾家，但不太会说甜话，容易被嫌无趣。",
+     tip:"允许自己偶尔打破规则，别一根筋到底。"},
+  5:{label:"自由型",one:"你爱自由、怕束缚，走到哪都想看看新东西、试试新花样。",
+     good:"会变通、适应快、敢冒险、见识广，什么都能玩两下。",
+     bad:"难坚持、定不下来、容易冲动，最烦被人管着。",
+     work:"适合销售、旅游、自由职业、任何能到处跑、不被关着的活。",
+     love:"需要空间，太黏反而想跑，适合能陪你一起折腾的人。",
+     tip:"给自己定个锚，别什么都浅尝辄止、最后一事无成。"},
+  6:{label:"责任型",one:"你重感情、爱照顾人，谁有事都想帮一把，是别人的靠山。",
+     good:"有责任心、暖心、顾家、值得依赖，答应的事一定办。",
+     bad:"容易过度付出、操心命，管太多，把自己累垮还不知道。",
+     work:"适合教育、医疗、服务、管理、任何要照顾人和扛事的岗位。",
+     love:"谈恋爱很投入、很会疼人，但最容易付出失衡、被辜负。",
+     tip:"先照顾好自己，别把自己活成别人的保姆。"},
+  7:{label:"探究型",one:"你爱琢磨、爱问为什么，喜欢一个人安静地想事情。",
+     good:"聪明、有深度、分析强，看问题透，不轻易随大流。",
+     bad:"有点冷、有点孤，想太多，容易疑心，不太合群。",
+     work:"适合研究、技术、分析、写作、任何要动脑和深挖的活。",
+     love:"慢热、重精神交流，太黏太吵会让你想躲。",
+     tip:"别什么都往坏处想，多把人往好处看。"},
+  8:{label:"掌控型",one:"你有野心、要结果，喜欢把资源和人脉握在自己手里。",
+     good:"有魄力、会经营、目标感强，扛得住压力，能把事做成。",
+     bad:"太功利、控制欲强，容易强势压人，眼里只有结果。",
+     work:"适合管理、当老板、金融、销售、任何要资源和权力的岗位。",
+     love:"能给安全感，但容易把关系当项目来管，少了点温度。",
+     tip:"别把人当资源，留一点软的地方给自己和别人。"},
+  9:{label:"博爱型",one:"你心软、有理想，看不得别人受苦，总想多付出一点。",
+     good:"善良、有格局、能共情，愿意成全别人，人缘不差。",
+     bad:"太理想化、爱管闲事，容易牺牲自己，被人利用还不吭声。",
+     work:"适合公益、教育、艺术、医疗、任何有意义感和奉献的活。",
+     love:"爱得大，容易圣母心，被消耗也咬牙撑着。",
+     tip:"先爱自己，别把善良喂给不值得的人。"}
 };
 const MASTER = {
-  11:"11 主数 · 直觉灵感型 —— 高敏感，精神性强，需落地",
-  22:"22 主数 · 实干建造型 —— 大愿景能落地，压力重",
-  33:"33 主数 · 奉献疗愈型 —— 大爱，易背负他人"
+  11:{label:"直觉灵感型",one:"11 是主数，你第六感强、精神性强，脑子里的东西别人常常想不到。",
+      good:"直觉准、有灵感、看得远，容易在关键处想到别人想不到的点子。",
+      bad:"太敏感、想太多、容易内耗，想法多但难落地。",
+      work:"适合创意、心理、写作、设计、需要灵感的工作。",
+      love:"重感觉，能懂你的人不多，一旦遇到会死心塌地。",
+      tip:"把灵感变成行动，别停在脑子里。"},
+  22:{label:"实干建造型",one:"22 是主数，你既有大愿景又能落地，是能成事的那类人。",
+      good:"格局大、执行力强，能把想法变成真东西。",
+      bad:"压力重、要求高，容易把自己逼太紧、也逼别人。",
+      work:"适合创业、工程、管理、任何要把大计划做成的活。",
+      love:"可靠、有担当，但有时太忙太硬，忽略了对方感受。",
+      tip:"别一个人扛下所有，学会分出去、也允许自己休息。"},
+  33:{label:"奉献疗愈型",one:"33 是主数，你大爱、会疗愈人，总想照顾身边的人。",
+      good:"善良、能感受别人的痛，是很多人心里的树洞。",
+      bad:"太容易付出，容易被掏空，还可能被有心人利用。",
+      work:"适合教育、医疗、公益、咨询、任何疗愈和照顾人的活。",
+      love:"爱得深、付出多，但也最容易受伤和失衡。",
+      tip:"先给自己充电，空了的杯子倒不出水。"}
 };
+const MISS = {
+  1:"缺 1：缺主见，容易被人带节奏，遇事先想别人怎么看。需要多练独立做决定。",
+  2:"缺 2：缺细腻，说话直、不太会看人脸色，容易在人情和细节上吃亏。",
+  3:"缺 3：缺表达，心里有话说不出口，也不擅长活跃气氛，容易闷。",
+  4:"缺 4：缺稳，容易飘、没耐心、坐不住，做事缺章法。",
+  5:"缺 5：缺变通，太死板、怕改变、认死理，遇到新情况容易卡住。",
+  6:"缺 6：缺责任感，容易只顾自己，对家人和承诺不太上心。",
+  7:"缺 7：缺深度，想得浅、容易轻信，不爱深究，遇事浮在表面。",
+  8:"缺 8：缺野心，对钱和权没概念，容易安逸、没目标。",
+  9:"缺 9：缺大爱，容易自我、计较、心眼小，不太会为别人着想。"
+};
+const LINES = [
+  {key:[1,2,3],name:"思考线",on:"你想得清楚、说得明白，逻辑在线，能把自己的想法讲明白。",off:"想法和表达容易对不上，心里有主意却说不清，或干脆想不明白。"},
+  {key:[4,5,6],name:"情感线",on:"你情绪稳、能表达也拿捏得住，不会大喜大悲失控。",off:"情绪和行动容易脱节，要么憋着不说，要么一点就炸。"},
+  {key:[7,8,9],name:"行动线",on:"你想得深又做得成，分析完真能落地。",off:"想太多做太少，或者光有行动没规划，容易白忙。"},
+  {key:[1,4,7],name:"计划线",on:"你能定目标、沉住气，一步步把事情推下去。",off:"计划容易半途而废，开头热后面凉。"},
+  {key:[2,5,8],name:"人际线",on:"你人脉广、会来事，知道什么时候该软什么时候该硬。",off:"人际上要么太软被拿捏，要么太硬得罪人。"},
+  {key:[3,6,9],name:"梦想线",on:"你有情怀也扛得起，梦想和现实能接上。",off:"容易空想，梦和现实对不上，或不敢去追。"}
+];
 
 function reduce(n, keepMaster){
   while(n > 9){
@@ -120,7 +239,7 @@ function reduce(n, keepMaster){
   }
   return n;
 }
-function traitOf(n){ return MASTER[n] || TRAITS[n] || "—"; }
+function info(n){ return MASTER[n] || NUM[n] || null; }
 
 function compute(raw, keepMaster){
   const m = String(raw).trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
@@ -129,17 +248,14 @@ function compute(raw, keepMaster){
   if(mo<1||mo>12) throw new Error("月份异常");
   if(d<1||d>31) throw new Error("日期异常");
   if(y<1900||y>2100) throw new Error("年份需在 1900-2100");
-
   const s = String(y).padStart(4,"0") + String(mo).padStart(2,"0") + String(d).padStart(2,"0");
   const digits = s.split("").map(Number);
   const total = digits.reduce((a,b)=>a+b,0);
   const life = reduce(total, keepMaster);
   const birthday = reduce(d, keepMaster);
-
   const grid = {}; for(let i=1;i<=9;i++) grid[i]=0;
   for(const x of digits) if(x>=1 && x<=9) grid[x]++;
-
-  const missing=[]; const strong=[];
+  const missing=[], strong=[];
   for(let i=1;i<=9;i++){ if(grid[i]===0) missing.push(i); else if(grid[i]>=2) strong.push(i); }
   return {y,mo,d,digits,total,life,birthday,grid,missing,strong};
 }
@@ -150,37 +266,94 @@ function render(r){
   $("v-talent").textContent = r.total;
   $("v-life").textContent = r.life;
   $("v-birthday").textContent = r.birthday;
-  $("trait").textContent = r.life + " · " + traitOf(r.life);
 
+  const li = info(r.life) || NUM[1];
+  $("oneline").textContent = `你是「${li.label}」。${li.one}`;
+
+  $("core-h").textContent = `你的核心性格：${r.life} · ${li.label}`;
+  $("core-one").textContent = li.one;
+  $("core-good").textContent = li.good;
+  $("core-bad").textContent = li.bad;
+  $("core-work").textContent = li.work;
+  $("core-love").textContent = li.love;
+  $("core-tip").textContent = li.tip;
+
+  // 天赋
+  const td = String(r.total).split("").map(Number);
+  const tdDetail = td.map(x => (info(x)||{}).label ? `${x}（${(info(x)||NUM[x]).label}）` : `${x}`).join("、");
+  let gift = `你的天赋数在 ${r.total}${td.length>1 ? `，拆开是 ${tdDetail}` : ""}。`;
+  if(td.length>1){
+    const labels = td.map(x => (info(x)||NUM[x]||{}).label).filter(Boolean);
+    gift += ` 这意味着你身上带着「${labels.join("」和「")}」两股劲，` +
+      `一股让你${ td[0]===2?"会体察人":td[0]===1?"敢当家":td[0]===3?"能说会道":td[0]===4?"稳扎稳打":td[0]===5?"灵活变通":td[0]===6?"肯负责":td[0]===7?"爱深挖":td[0]===8?"有野心":"肯付出"}，` +
+      `另一股让你${ td[1]===2?"擅长配合":td[1]===1?"想当主角":td[1]===3?"点子多":td[1]===4?"做事踏实":td[1]===5?"敢于尝鲜":td[1]===6?"照顾人":td[1]===7?"看得透":td[1]===8?"能扛事":"有情怀"}。`;
+  } else {
+    gift += " 单一数字，劲儿很集中，认准了就往一处使。";
+  }
+  $("gift-text").textContent = gift;
+
+  // 外在
+  const bi = info(r.birthday) || NUM[r.birthday] || NUM[1];
+  $("out-text").textContent = `别人第一眼最容易记住你的「${bi.label}」那一面：${bi.one.replace(/^你/, "你给人感觉")}`;
+
+  // 九宫格
   const g = $("grid"); g.innerHTML = "";
   for(let n=1;n<=9;n++){
     const cell = document.createElement("div");
-    cell.className = "cell" + (r.grid[n]===0 ? " empty" : "") + (r.grid[n]>=2 ? " hot" : "");
+    cell.className = "cell" + (r.grid[n]===0?" empty":"") + (r.grid[n]>=2?" hot":"");
     cell.innerHTML = `<div class="n">${n}</div><div class="dots">${"●".repeat(r.grid[n])}</div>`;
     g.appendChild(cell);
   }
 
+  // 连线
+  const linesBox = $("lines"); linesBox.innerHTML = "";
+  let conn = 0;
+  LINES.forEach(L => {
+    const on = L.key.every(n => r.grid[n] > 0);
+    if(on) conn++;
+    const div = document.createElement("div");
+    div.className = "line-item";
+    div.innerHTML = `<span class="st ${on?'on':'off'}">${on?'连着':'断了'}</span>
+      <span class="tx"><b>${L.key.join("-")} ${L.name}</b><br>${on?L.on:L.off}</span>`;
+    linesBox.appendChild(div);
+  });
+
+  // 标签 + 缺数
   const tags = $("tags"); tags.innerHTML = "";
-  const miss = r.missing.length ? r.missing : null;
-  const strg = r.strong.length ? r.strong : null;
-  (miss||[]).forEach(n=>{ const t=document.createElement("span"); t.className="tag miss"; t.textContent="缺 "+n; tags.appendChild(t); });
-  (strg||[]).forEach(n=>{ const t=document.createElement("span"); t.className="tag strong"; t.textContent="强 "+n; tags.appendChild(t); });
-  if(!miss) tags.insertAdjacentHTML("beforeend",'<span class="tag strong">九数齐全</span>');
+  r.missing.forEach(n=>{ const t=document.createElement("span"); t.className="tag miss"; t.textContent="缺 "+n; tags.appendChild(t); });
+  r.strong.forEach(n=>{ const t=document.createElement("span"); t.className="tag strong"; t.textContent="强 "+n; tags.appendChild(t); });
+  if(!r.missing.length) tags.insertAdjacentHTML("beforeend",'<span class="tag strong">九数齐全</span>');
+
+  const mt = $("missing-text"); mt.innerHTML = "";
+  if(r.missing.length){
+    r.missing.forEach(n=>{
+      const p=document.createElement("div"); p.className="miss-item"; p.textContent=MISS[n]; mt.appendChild(p);
+    });
+  } else {
+    mt.innerHTML = '<div class="miss-item">九个数都在，能量比较均衡；但也要注意别什么都想要、哪头都不深。</div>';
+  }
+  if(r.strong.length){
+    const p=document.createElement("div");
+    p.className="miss-item";
+    p.style.color="#93df93";
+    p.textContent = `强化：${r.strong.join("、")} 出现不止一次，这些特质在你身上特别重，用好了是本事，用过了就是执念。`;
+    mt.appendChild(p);
+  }
+
+  // 总结
+  const lineWord = conn>=4?"结构很完整，想、做、处都拿得住":conn>=2?"结构中等，有强有弱，补短就能上一个台阶":"结构偏单一，强项很尖，短板也明显";
+  $("summary-text").textContent = `你是一个「${li.label}」底子的人，${lineWord}。` +
+    `最该做的是${li.tip.replace(/^你/, "")}` +
+    (r.missing.length? ` 另外生命里缺 ${r.missing.join("、")} 号的那股劲，后天刻意补一补，路会更宽。` : "");
 
   $("result").classList.remove("hidden");
 }
 
 function run(){
   $("err").textContent = "";
-  try{
-    const r = compute($("birth").value, $("master").checked);
-    render(r);
-  }catch(e){
-    $("err").textContent = e.message;
-    $("result").classList.add("hidden");
-  }
+  try{ render(compute($("birth").value, $("master").checked)); }
+  catch(e){ $("err").textContent = e.message; $("result").classList.add("hidden"); }
 }
-
 $("go").addEventListener("click", run);
 $("birth").addEventListener("change", run);
 </script>
