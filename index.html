@@ -18,9 +18,10 @@
   header p{margin:0;color:var(--muted);font-size:13px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:14px}
   .row{display:flex;gap:10px;flex-wrap:wrap}
-  input[type=date]{flex:1;min-width:180px;background:#0f0f13;border:1px solid var(--line);border-radius:10px;
+  input[type=date]{flex:1;min-width:160px;background:#0f0f13;border:1px solid var(--line);border-radius:10px;
     color:var(--text);padding:12px 14px;font-size:16px;outline:none}
-  input[type=date]:focus{border-color:var(--gold-dim)}
+  select{background:#0f0f13;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:12px 12px;font-size:15px}
+  input[type=date]:focus,select:focus{border-color:var(--gold-dim)}
   button{background:var(--gold);color:#111;border:0;border-radius:10px;padding:12px 22px;font-size:16px;
     font-weight:700;cursor:pointer;letter-spacing:.04em}
   button:active{transform:translateY(1px)}
@@ -35,8 +36,7 @@
   p{margin:2px 0}
   .big{font-size:15px;color:#e9e9ee}
   .lead{color:#dfe0e6;font-size:15px}
-  .muted{color:var(--muted);font-size:13px}
-  section+section{margin-top:2px}
+  .divider{height:1px;background:var(--line);margin:16px 0}
   .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:320px;margin:6px auto 0}
   .cell{aspect-ratio:1/1;background:#0f0f13;border:1px solid var(--line);border-radius:10px;display:flex;
     flex-direction:column;align-items:center;justify-content:center;gap:3px}
@@ -59,10 +59,17 @@
   .line-item .tx b{color:#e9e9ee}
   .miss-item{font-size:14px;padding:6px 0;border-bottom:1px dashed var(--line)}
   .miss-item:last-child{border-bottom:0}
+  .part{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .part:last-child{border-bottom:0}
+  .part .pn{flex:0 0 46px;font-size:14px;color:#e9e9ee}
+  .part .stars{flex:0 0 auto;color:var(--gold);font-size:14px;letter-spacing:1px}
+  .part .pt{flex:1;font-size:13px;color:var(--muted)}
+  .flowbig{display:flex;align-items:center;gap:14px;margin:6px 0 10px}
+  .flowbig .fn{font-size:44px;font-weight:800;color:var(--gold);line-height:1}
+  .flowbig .ft{font-size:14px;color:#e9e9ee}
   .hidden{display:none}
   footer{text-align:center;color:#5a5a64;font-size:11px;margin-top:26px}
   .err{color:#ff8b8b;font-size:13px;min-height:18px}
-  .divider{height:1px;background:var(--line);margin:16px 0}
 </style>
 </head>
 <body>
@@ -75,7 +82,14 @@
   <div class="card">
     <div class="row">
       <input id="birth" type="date" />
-      <button id="go">排盘</button>
+      <select id="sex">
+        <option value="">性别(可选)</option>
+        <option value="m">男</option>
+        <option value="f">女</option>
+      </select>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button id="go" style="flex:1">排盘</button>
     </div>
     <label class="opt"><input id="master" type="checkbox"> 保留 11 / 22 / 33 主数</label>
     <div id="err" class="err"></div>
@@ -100,6 +114,18 @@
       <h3>适合的工作</h3><p id="core-work"></p>
       <h3>感情里</h3><p id="core-love"></p>
       <h3>最该提醒你的一句</h3><p id="core-tip"></p>
+    </div>
+
+    <div class="card">
+      <h2>今年的流年运势</h2>
+      <div class="flowbig"><span class="fn" id="flow-num">-</span><span class="ft" id="flow-title"></span></div>
+      <p class="big" id="flow-text"></p>
+      <p class="muted" id="flow-age"></p>
+    </div>
+
+    <div class="card">
+      <h2>四大分项 · 你的强项短板</h2>
+      <div id="parts"></div>
     </div>
 
     <div class="card">
@@ -137,80 +163,20 @@
 
 <script>
 const NUM = {
-  1:{label:"首领型",one:"你天生想当第一，喜欢自己说了算，不爱被人牵着走。",
-     good:"有主见、敢拍板、扛得住事，越难越来劲，别人犹豫时你能站出来。",
-     bad:"太自我、听不进劝，容易跟人硬碰硬，输了也放不下面子。",
-     work:"适合带头干、创业、销售、需要决策的岗位，不适合被死死管着。",
-     love:"感情里喜欢主导，有时太强势会让对方憋屈，得学会偶尔服软。",
-     tip:"把功劳分出去，别什么都自己扛，多听别人一句。"},
-  2:{label:"配合型",one:"你敏感、会看人脸色，天生懂得成全别人、把关系处顺。",
-     good:"体贴、细心、会协调、人缘好，是那种谁都愿意靠近的人。",
-     bad:"太在意别人的看法，犹豫不决，容易委屈自己、不敢拒绝。",
-     work:"适合合作型、服务型、人事、咨询、任何要沟通和情商的工作。",
-     love:"投入、会照顾人，但容易忍让过头，憋到最后突然爆发。",
-     tip:"学会说‘不’，别把别人的情绪都背到自己身上。"},
-  3:{label:"表达型",one:"你点子多、爱表达、人来疯，走到哪都是气氛担当。",
-     good:"乐观、有创意、会说话、感染力强，什么场面都能被你热起来。",
-     bad:"容易三分钟热度、有点散，话说太满，不太能坚持到底。",
-     work:"适合创意、销售、主播、市场、任何要露脸和表达的活。",
-     love:"热情主动，爱得直接，但容易腻，需要新鲜感。",
-     tip:"挑一件事死磕到底，别遍地开花最后一样都没成。"},
-  4:{label:"务实型",one:"你靠谱、守规矩，喜欢把事做扎实，图个安稳踏实。",
-     good:"认真、有秩序、值得托付、说到做到，是团队里的定海神针。",
-     bad:"固执、死板、怕变化，认死理，遇到新情况转不过弯。",
-     work:"适合技术、财务、工程、行政、任何要稳定和抠细节的岗位。",
-     love:"专一、实在、顾家，但不太会说甜话，容易被嫌无趣。",
-     tip:"允许自己偶尔打破规则，别一根筋到底。"},
-  5:{label:"自由型",one:"你爱自由、怕束缚，走到哪都想看看新东西、试试新花样。",
-     good:"会变通、适应快、敢冒险、见识广，什么都能玩两下。",
-     bad:"难坚持、定不下来、容易冲动，最烦被人管着。",
-     work:"适合销售、旅游、自由职业、任何能到处跑、不被关着的活。",
-     love:"需要空间，太黏反而想跑，适合能陪你一起折腾的人。",
-     tip:"给自己定个锚，别什么都浅尝辄止、最后一事无成。"},
-  6:{label:"责任型",one:"你重感情、爱照顾人，谁有事都想帮一把，是别人的靠山。",
-     good:"有责任心、暖心、顾家、值得依赖，答应的事一定办。",
-     bad:"容易过度付出、操心命，管太多，把自己累垮还不知道。",
-     work:"适合教育、医疗、服务、管理、任何要照顾人和扛事的岗位。",
-     love:"谈恋爱很投入、很会疼人，但最容易付出失衡、被辜负。",
-     tip:"先照顾好自己，别把自己活成别人的保姆。"},
-  7:{label:"探究型",one:"你爱琢磨、爱问为什么，喜欢一个人安静地想事情。",
-     good:"聪明、有深度、分析强，看问题透，不轻易随大流。",
-     bad:"有点冷、有点孤，想太多，容易疑心，不太合群。",
-     work:"适合研究、技术、分析、写作、任何要动脑和深挖的活。",
-     love:"慢热、重精神交流，太黏太吵会让你想躲。",
-     tip:"别什么都往坏处想，多把人往好处看。"},
-  8:{label:"掌控型",one:"你有野心、要结果，喜欢把资源和人脉握在自己手里。",
-     good:"有魄力、会经营、目标感强，扛得住压力，能把事做成。",
-     bad:"太功利、控制欲强，容易强势压人，眼里只有结果。",
-     work:"适合管理、当老板、金融、销售、任何要资源和权力的岗位。",
-     love:"能给安全感，但容易把关系当项目来管，少了点温度。",
-     tip:"别把人当资源，留一点软的地方给自己和别人。"},
-  9:{label:"博爱型",one:"你心软、有理想，看不得别人受苦，总想多付出一点。",
-     good:"善良、有格局、能共情，愿意成全别人，人缘不差。",
-     bad:"太理想化、爱管闲事，容易牺牲自己，被人利用还不吭声。",
-     work:"适合公益、教育、艺术、医疗、任何有意义感和奉献的活。",
-     love:"爱得大，容易圣母心，被消耗也咬牙撑着。",
-     tip:"先爱自己，别把善良喂给不值得的人。"}
+  1:{label:"首领型",one:"你天生想当第一，喜欢自己说了算，不爱被人牵着走。",good:"有主见、敢拍板、扛得住事，越难越来劲，别人犹豫时你能站出来。",bad:"太自我、听不进劝，容易跟人硬碰硬，输了也放不下面子。",work:"适合带头干、创业、销售、需要决策的岗位，不适合被死死管着。",love:"感情里喜欢主导，有时太强势会让对方憋屈，得学会偶尔服软。",tip:"把功劳分出去，别什么都自己扛，多听别人一句。"},
+  2:{label:"配合型",one:"你敏感、会看人脸色，天生懂得成全别人、把关系处顺。",good:"体贴、细心、会协调、人缘好，是那种谁都愿意靠近的人。",bad:"太在意别人的看法，犹豫不决，容易委屈自己、不敢拒绝。",work:"适合合作型、服务型、人事、咨询、任何要沟通和情商的工作。",love:"投入、会照顾人，但容易忍让过头，憋到最后突然爆发。",tip:"学会说‘不’，别把别人的情绪都背到自己身上。"},
+  3:{label:"表达型",one:"你点子多、爱表达、人来疯，走到哪都是气氛担当。",good:"乐观、有创意、会说话、感染力强，什么场面都能被你热起来。",bad:"容易三分钟热度、有点散，话说太满，不太能坚持到底。",work:"适合创意、销售、主播、市场、任何要露脸和表达的活。",love:"热情主动，爱得直接，但容易腻，需要新鲜感。",tip:"挑一件事死磕到底，别遍地开花最后一样都没成。"},
+  4:{label:"务实型",one:"你靠谱、守规矩，喜欢把事做扎实，图个安稳踏实。",good:"认真、有秩序、值得托付、说到做到，是团队里的定海神针。",bad:"固执、死板、怕变化，认死理，遇到新情况转不过弯。",work:"适合技术、财务、工程、行政、任何要稳定和抠细节的岗位。",love:"专一、实在、顾家，但不太会说甜话，容易被嫌无趣。",tip:"允许自己偶尔打破规则，别一根筋到底。"},
+  5:{label:"自由型",one:"你爱自由、怕束缚，走到哪都想看看新东西、试试新花样。",good:"会变通、适应快、敢冒险、见识广，什么都能玩两下。",bad:"难坚持、定不下来、容易冲动，最烦被人管着。",work:"适合销售、旅游、自由职业、任何能到处跑、不被关着的活。",love:"需要空间，太黏反而想跑，适合能陪你一起折腾的人。",tip:"给自己定个锚，别什么都浅尝辄止、最后一事无成。"},
+  6:{label:"责任型",one:"你重感情、爱照顾人，谁有事都想帮一把，是别人的靠山。",good:"有责任心、暖心、顾家、值得依赖，答应的事一定办。",bad:"容易过度付出、操心命，管太多，把自己累垮还不知道。",work:"适合教育、医疗、服务、管理、任何要照顾人和扛事的岗位。",love:"谈恋爱很投入、很会疼人，但最容易付出失衡、被辜负。",tip:"先照顾好自己，别把自己活成别人的保姆。"},
+  7:{label:"探究型",one:"你爱琢磨、爱问为什么，喜欢一个人安静地想事情。",good:"聪明、有深度、分析强，看问题透，不轻易随大流。",bad:"有点冷、有点孤，想太多，容易疑心，不太合群。",work:"适合研究、技术、分析、写作、任何要动脑和深挖的活。",love:"慢热、重精神交流，太黏太吵会让你想躲。",tip:"别什么都往坏处想，多把人往好处看。"},
+  8:{label:"掌控型",one:"你有野心、要结果，喜欢把资源和人脉握在自己手里。",good:"有魄力、会经营、目标感强，扛得住压力，能把事做成。",bad:"太功利、控制欲强，容易强势压人，眼里只有结果。",work:"适合管理、当老板、金融、销售、任何要资源和权力的岗位。",love:"能给安全感，但容易把关系当项目来管，少了点温度。",tip:"别把人当资源，留一点软的地方给自己和别人。"},
+  9:{label:"博爱型",one:"你心软、有理想，看不得别人受苦，总想多付出一点。",good:"善良、有格局、能共情，愿意成全别人，人缘不差。",bad:"太理想化、爱管闲事，容易牺牲自己，被人利用还不吭声。",work:"适合公益、教育、艺术、医疗、任何有意义感和奉献的活。",love:"爱得大，容易圣母心，被消耗也咬牙撑着。",tip:"先爱自己，别把善良喂给不值得的人。"}
 };
 const MASTER = {
-  11:{label:"直觉灵感型",one:"11 是主数，你第六感强、精神性强，脑子里的东西别人常常想不到。",
-      good:"直觉准、有灵感、看得远，容易在关键处想到别人想不到的点子。",
-      bad:"太敏感、想太多、容易内耗，想法多但难落地。",
-      work:"适合创意、心理、写作、设计、需要灵感的工作。",
-      love:"重感觉，能懂你的人不多，一旦遇到会死心塌地。",
-      tip:"把灵感变成行动，别停在脑子里。"},
-  22:{label:"实干建造型",one:"22 是主数，你既有大愿景又能落地，是能成事的那类人。",
-      good:"格局大、执行力强，能把想法变成真东西。",
-      bad:"压力重、要求高，容易把自己逼太紧、也逼别人。",
-      work:"适合创业、工程、管理、任何要把大计划做成的活。",
-      love:"可靠、有担当，但有时太忙太硬，忽略了对方感受。",
-      tip:"别一个人扛下所有，学会分出去、也允许自己休息。"},
-  33:{label:"奉献疗愈型",one:"33 是主数，你大爱、会疗愈人，总想照顾身边的人。",
-      good:"善良、能感受别人的痛，是很多人心里的树洞。",
-      bad:"太容易付出，容易被掏空，还可能被有心人利用。",
-      work:"适合教育、医疗、公益、咨询、任何疗愈和照顾人的活。",
-      love:"爱得深、付出多，但也最容易受伤和失衡。",
-      tip:"先给自己充电，空了的杯子倒不出水。"}
+  11:{label:"直觉灵感型",one:"11 是主数，你第六感强、精神性强，脑子里的东西别人常常想不到。",good:"直觉准、有灵感、看得远，容易在关键处想到别人想不到的点子。",bad:"太敏感、想太多、容易内耗，想法多但难落地。",work:"适合创意、心理、写作、设计、需要灵感的工作。",love:"重感觉，能懂你的人不多，一旦遇到会死心塌地。",tip:"把灵感变成行动，别停在脑子里。"},
+  22:{label:"实干建造型",one:"22 是主数，你既有大愿景又能落地，是能成事的那类人。",good:"格局大、执行力强，能把想法变成真东西。",bad:"压力重、要求高，容易把自己逼太紧、也逼别人。",work:"适合创业、工程、管理、任何要把大计划做成的活。",love:"可靠、有担当，但有时太忙太硬，忽略了对方感受。",tip:"别一个人扛下所有，学会分出去、也允许自己休息。"},
+  33:{label:"奉献疗愈型",one:"33 是主数，你大爱、会疗愈人，总想照顾身边的人。",good:"善良、能感受别人的痛，是很多人心里的树洞。",bad:"太容易付出，容易被掏空，还可能被有心人利用。",work:"适合教育、医疗、公益、咨询、任何疗愈和照顾人的活。",love:"爱得深、付出多，但也最容易受伤和失衡。",tip:"先给自己充电，空了的杯子倒不出水。"}
 };
 const MISS = {
   1:"缺 1：缺主见，容易被人带节奏，遇事先想别人怎么看。需要多练独立做决定。",
@@ -231,6 +197,35 @@ const LINES = [
   {key:[2,5,8],name:"人际线",on:"你人脉广、会来事，知道什么时候该软什么时候该硬。",off:"人际上要么太软被拿捏，要么太硬得罪人。"},
   {key:[3,6,9],name:"梦想线",on:"你有情怀也扛得起，梦想和现实能接上。",off:"容易空想，梦和现实对不上，或不敢去追。"}
 ];
+const FLOW = {
+  1:{t:"播种年",d:"新的开始。适合启动新事、换方向、从零开始，别怕晚，这一年就是用来落第一颗种子的。"},
+  2:{t:"合作年",d:"慢下来、等时机。很多事要靠人、靠关系成，别单打独斗，耐心会比冲劲更管用。"},
+  3:{t:"活跃年",d:"表达、社交、露脸。机会在你动起来、说出来的时候出现，别闷着，多出去见人。"},
+  4:{t:"打基础年",d:"辛苦、扎实的一年。别图快、别投机，老老实实把地基打牢，后面才稳。"},
+  5:{t:"变化年",d:"机会和动荡一起来。可以动、可以试，但别乱，方向对了再踩油门。"},
+  6:{t:"家庭年",d:"责任、感情、家事会变多。顾好身边人，把关系理顺，比什么都重要。"},
+  7:{t:"内省年",d:"适合学习、沉淀、独处。少冲动多思考，把前几年攒的东西想明白。"},
+  8:{t:"收获年",d:"结果、权力、钱的一年。前几年种下的，今年开始收，适合冲一冲、谈条件。"},
+  9:{t:"告别年",d:"收尾、断舍离、结束。该放下的放下，给下一个循环腾地方，别硬留旧东西。"}
+};
+const PARTS = [
+  {name:"事业",keys:[1,3,8],
+   1:"这块偏弱，适合守成、学手艺，别急着出头。",2:"平平，靠稳扎稳打，尽量别频繁换赛道。",
+   3:"中上，有上升空间，抓住表现的机会。",4:"强，能扛事、有机会往上，但别过度拼。",
+   5:"很旺，适合主动出击、谈升职或换更好的平台。"},
+  {name:"财运",keys:[8,6,2],
+   1:"偏弱，别乱投资，先守住现金流。",2:"一般，靠工资和积累，别碰高风险。",
+   3:"中上，有意外进账，但别飘。",4:"强，有赚钱机会，管好支出。",
+   5:"旺，容易有资源和进账，但别贪。"},
+  {name:"感情",keys:[2,6,9],
+   1:"偏弱，容易遇人不淑，多看少动。",2:"一般，需要耐心，别急着一头热。",
+   3:"中上，有桃花，但得看准。",4:"强，容易遇到懂你的人，珍惜。",
+   5:"很旺，关系升温快，别被冲昏头。"},
+  {name:"健康",keys:[4,5,7],
+   1:"偏弱，注意作息和小毛病。",2:"一般，规律生活就好。",
+   3:"中上，保持运动。",4:"强，底子好，别透支。",
+   5:"很旺，精力足，但别熬夜作。"}
+];
 
 function reduce(n, keepMaster){
   while(n > 9){
@@ -241,7 +236,7 @@ function reduce(n, keepMaster){
 }
 function info(n){ return MASTER[n] || NUM[n] || null; }
 
-function compute(raw, keepMaster){
+function compute(raw, keepMaster, sex){
   const m = String(raw).trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
   if(!m) throw new Error("请选择生日");
   const y=+m[1], mo=+m[2], d=+m[3];
@@ -257,8 +252,23 @@ function compute(raw, keepMaster){
   for(const x of digits) if(x>=1 && x<=9) grid[x]++;
   const missing=[], strong=[];
   for(let i=1;i<=9;i++){ if(grid[i]===0) missing.push(i); else if(grid[i]>=2) strong.push(i); }
-  return {y,mo,d,digits,total,life,birthday,grid,missing,strong};
+
+  const nowYear = new Date().getFullYear();
+  const mdSum = (String(mo).padStart(2,"0") + String(d).padStart(2,"0")).split("").map(Number).reduce((a,b)=>a+b,0);
+  const yrSum = String(nowYear).split("").map(Number).reduce((a,b)=>a+b,0);
+  const flow = reduce(mdSum + yrSum, false);
+  const age = nowYear - y;
+
+  return {y,mo,d,digits,total,life,birthday,grid,missing,strong,flow,age,sex,nowYear};
 }
+
+function partScore(keys, grid){
+  let s = 1;
+  keys.forEach(k => { if(grid[k] > 0) s++; });
+  if(keys.some(k => grid[k] >= 2)) s++;
+  return Math.min(5, s);
+}
+function stars(n){ return "★".repeat(n) + "☆".repeat(5-n); }
 
 const $ = id => document.getElementById(id);
 
@@ -269,26 +279,42 @@ function render(r){
 
   const li = info(r.life) || NUM[1];
   $("oneline").textContent = `你是「${li.label}」。${li.one}`;
-
   $("core-h").textContent = `你的核心性格：${r.life} · ${li.label}`;
   $("core-one").textContent = li.one;
   $("core-good").textContent = li.good;
   $("core-bad").textContent = li.bad;
   $("core-work").textContent = li.work;
-  $("core-love").textContent = li.love;
+  $("core-love").textContent = li.love + (r.sex==="f" ? " 多顾一点自己的感受，别总先想别人。" : r.sex==="m" ? " 多把在意说出口，别什么都闷着。" : "");
   $("core-tip").textContent = li.tip;
+
+  // 流年
+  const fl = FLOW[r.flow] || FLOW[1];
+  $("flow-num").textContent = r.flow;
+  $("flow-title").textContent = fl.t;
+  $("flow-text").textContent = fl.d;
+  $("flow-age").textContent = `今年 ${r.nowYear} 年，你 ${r.age} 岁 · 流年数 ${r.flow}`;
+
+  // 分项
+  const partsBox = $("parts"); partsBox.innerHTML = "";
+  PARTS.forEach(P => {
+    const score = partScore(P.keys, r.grid);
+    const div = document.createElement("div");
+    div.className = "part";
+    div.innerHTML = `<span class="pn">${P.name}</span><span class="stars">${stars(score)}</span><span class="pt">${P[score]}</span>`;
+    partsBox.appendChild(div);
+  });
 
   // 天赋
   const td = String(r.total).split("").map(Number);
-  const tdDetail = td.map(x => (info(x)||{}).label ? `${x}（${(info(x)||NUM[x]).label}）` : `${x}`).join("、");
-  let gift = `你的天赋数在 ${r.total}${td.length>1 ? `，拆开是 ${tdDetail}` : ""}。`;
+  let gift = `你的天赋数在 ${r.total}`;
   if(td.length>1){
     const labels = td.map(x => (info(x)||NUM[x]||{}).label).filter(Boolean);
-    gift += ` 这意味着你身上带着「${labels.join("」和「")}」两股劲，` +
-      `一股让你${ td[0]===2?"会体察人":td[0]===1?"敢当家":td[0]===3?"能说会道":td[0]===4?"稳扎稳打":td[0]===5?"灵活变通":td[0]===6?"肯负责":td[0]===7?"爱深挖":td[0]===8?"有野心":"肯付出"}，` +
-      `另一股让你${ td[1]===2?"擅长配合":td[1]===1?"想当主角":td[1]===3?"点子多":td[1]===4?"做事踏实":td[1]===5?"敢于尝鲜":td[1]===6?"照顾人":td[1]===7?"看得透":td[1]===8?"能扛事":"有情怀"}。`;
+    gift += `，拆开是 ${td.map(x=>`${x}（${(info(x)||NUM[x]).label}）`).join("、")}。` +
+      ` 你身上带着「${labels.join("」和「")}」两股劲，` +
+      `一股让你${["","敢当家","会体察人","能说会道","稳扎稳打","灵活变通","肯负责","爱深挖","有野心","肯付出"][td[0]]||"踏实"}，` +
+      `另一股让你${["","想当主角","擅长配合","点子多","做事踏实","敢于尝鲜","照顾人","看得透","能扛事","有情怀"][td[1]]||"有主见"}。`;
   } else {
-    gift += " 单一数字，劲儿很集中，认准了就往一处使。";
+    gift += "，单一数字，劲儿很集中，认准了就往一处使。";
   }
   $("gift-text").textContent = gift;
 
@@ -313,8 +339,7 @@ function render(r){
     if(on) conn++;
     const div = document.createElement("div");
     div.className = "line-item";
-    div.innerHTML = `<span class="st ${on?'on':'off'}">${on?'连着':'断了'}</span>
-      <span class="tx"><b>${L.key.join("-")} ${L.name}</b><br>${on?L.on:L.off}</span>`;
+    div.innerHTML = `<span class="st ${on?'on':'off'}">${on?'连着':'断了'}</span><span class="tx"><b>${L.key.join("-")} ${L.name}</b><br>${on?L.on:L.off}</span>`;
     linesBox.appendChild(div);
   });
 
@@ -326,24 +351,19 @@ function render(r){
 
   const mt = $("missing-text"); mt.innerHTML = "";
   if(r.missing.length){
-    r.missing.forEach(n=>{
-      const p=document.createElement("div"); p.className="miss-item"; p.textContent=MISS[n]; mt.appendChild(p);
-    });
+    r.missing.forEach(n=>{ const p=document.createElement("div"); p.className="miss-item"; p.textContent=MISS[n]; mt.appendChild(p); });
   } else {
     mt.innerHTML = '<div class="miss-item">九个数都在，能量比较均衡；但也要注意别什么都想要、哪头都不深。</div>';
   }
   if(r.strong.length){
-    const p=document.createElement("div");
-    p.className="miss-item";
-    p.style.color="#93df93";
+    const p=document.createElement("div"); p.className="miss-item"; p.style.color="#93df93";
     p.textContent = `强化：${r.strong.join("、")} 出现不止一次，这些特质在你身上特别重，用好了是本事，用过了就是执念。`;
     mt.appendChild(p);
   }
 
   // 总结
   const lineWord = conn>=4?"结构很完整，想、做、处都拿得住":conn>=2?"结构中等，有强有弱，补短就能上一个台阶":"结构偏单一，强项很尖，短板也明显";
-  $("summary-text").textContent = `你是一个「${li.label}」底子的人，${lineWord}。` +
-    `最该做的是${li.tip.replace(/^你/, "")}` +
+  $("summary-text").textContent = `你是一个「${li.label}」底子的人，${lineWord}。今年是「${fl.t}」——${fl.d} 最该做的是${li.tip.replace(/^你/, "")}` +
     (r.missing.length? ` 另外生命里缺 ${r.missing.join("、")} 号的那股劲，后天刻意补一补，路会更宽。` : "");
 
   $("result").classList.remove("hidden");
@@ -351,11 +371,15 @@ function render(r){
 
 function run(){
   $("err").textContent = "";
-  try{ render(compute($("birth").value, $("master").checked)); }
-  catch(e){ $("err").textContent = e.message; $("result").classList.add("hidden"); }
+  try{
+    render(compute($("birth").value, $("master").checked, $("sex").value));
+  }catch(e){
+    $("err").textContent = e.message; $("result").classList.add("hidden");
+  }
 }
 $("go").addEventListener("click", run);
 $("birth").addEventListener("change", run);
+$("sex").addEventListener("change", run);
 </script>
 </body>
 </html>
